@@ -15,6 +15,9 @@ const supabase =
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DAILY_ART_PATH = path.resolve(__dirname, "../daily_art.png");
 
+// Override via IMAGE_MODEL in .env if this model is ever retired.
+const IMAGE_MODEL = process.env.IMAGE_MODEL || "gpt-image-2";
+
 /**
  * Generates a new image, saves it as daily_art.png, and uploads to Supabase.
  * @param {string|null} overridePrompt - Optional prompt (e.g. from SMS), skips random selection.
@@ -32,9 +35,8 @@ async function fetchImage(overridePrompt = null) {
 
     if (!prompt) throw new Error("Insufficient data to proceed.");
 
-    // Generate the image with gpt-image-1
     const response = await openai.images.generate({
-      model: "gpt-image-1",
+      model: IMAGE_MODEL,
       prompt: `${prompt}\nIf the image includes people or animals, ensure their eyes, faces, and bodies are realistically proportioned and free from distortions, maintaining a natural and cohesive appearance.`,
       n: 1,
       size: "1536x1024",
@@ -112,7 +114,7 @@ async function uploadToSupabase({ imageBuffer, prompt, description, overrideProm
       description: description || null,
       image_url: imageUrl,
       source,
-      model: "gpt-image-1",
+      model: IMAGE_MODEL,
     });
 
     if (insertError) {
